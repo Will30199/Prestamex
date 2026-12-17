@@ -1,4 +1,4 @@
-const V = 'prestamex-v1';
+const V = 'prestamex-v2';
 const ASSETS = ['./prestamex-nube.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));

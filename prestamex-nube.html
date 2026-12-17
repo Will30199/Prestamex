@@ -85,6 +85,19 @@ tr.row{cursor:pointer}tr.row:hover{background:#f3f6f5}
 .rep{font-family:"Segoe UI",Arial,sans-serif;color:#000}.rep h1{font-size:20px;margin-bottom:2px}.rep p{margin:0 0 10px;color:#000}
 .rep table{min-width:0;font-size:12px}.rep th,.rep td{border-bottom:1px solid #999;padding:4px 6px}
 .rep .tot{font-weight:700;font-size:14px;text-align:right;margin-top:10px}
+.tag.pen{background:#fdf0d5;color:#8a5a00}
+.docn{font-family:"Segoe UI",Arial,sans-serif;color:#000;max-width:720px;margin:0 auto;font-size:13px}
+.docn .hd{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px;gap:12px}
+.docn .hd img{max-height:60px;max-width:220px}
+.docn .wm{font-size:30px;font-weight:800;letter-spacing:.04em}.docn .wm span{color:#1d5c47}
+.docn h2{font-size:18px;margin:6px 0 10px}.docn h3{font-size:14px;margin:14px 0 6px}
+.docn table{min-width:0;font-size:12px}.docn th,.docn td{border-bottom:1px solid #999;padding:4px 6px}
+.docn .kvp{display:grid;grid-template-columns:150px 1fr;gap:3px 10px;margin-bottom:10px}
+.docn .tot{font-size:16px;font-weight:700;text-align:right;margin-top:10px}
+.docn .sign{margin-top:44px;border-top:1px solid #000;width:230px;text-align:center;padding-top:3px;font-size:12px}
+.docn .foot{margin-top:16px;text-align:center;font-size:12px}
+.logoPrev{max-height:60px;max-width:220px;display:block;margin:8px 0;border:1px dashed var(--line);padding:4px}
+details.ed{margin-bottom:16px}details.ed summary{cursor:pointer;font-weight:600;color:var(--pri);margin-bottom:10px}
 #btnSync[data-k=ok]{color:#9be3c4}#btnSync[data-k=warn]{color:#ffd37a}#btnSync[data-k=bad]{color:#ffa89b}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:20px;z-index:20}
 #modal .box{max-width:440px}#modal .box p{color:var(--ink);white-space:pre-line}
@@ -114,6 +127,7 @@ tr.row{cursor:pointer}tr.row:hover{background:#f3f6f5}
   <nav class="tabs" id="tabs">
     <button data-v="vPrestamos" class="on">💰 Préstamos</button>
     <button data-v="vGastos">🧾 Gastos</button>
+    <button data-v="vNet">📡 Internet</button>
     <button data-v="vRespaldo">💾 Respaldo</button>
   </nav>
   <main>
@@ -203,6 +217,49 @@ tr.row{cursor:pointer}tr.row:hover{background:#f3f6f5}
         <div class="empty" id="emptyG" hidden>Aún no hay gastos en este periodo.</div>
       </div>
       <div class="panel"><h2>Categorías</h2><div class="chips" id="catList"></div></div>
+    </div>
+
+    <!-- INTERNET -->
+    <div id="vNet" hidden>
+      <div id="netLista">
+        <div class="stats" id="stN"></div>
+        <div class="panel">
+          <h2>Nuevo cliente de internet</h2>
+          <form id="formNet" class="grid">
+            <div class="full"><label for="nNombre">Nombre del cliente</label><input id="nNombre" required></div>
+            <div><label for="nTel">Teléfono</label><input id="nTel" type="tel"></div>
+            <div><label for="nFecha">Contratado desde</label><input id="nFecha" type="date" required></div>
+            <div><label for="nPlan">Plan (ej. 10 Mbps)</label><input id="nPlan"></div>
+            <div><label for="nMens">Mensualidad</label><input id="nMens" type="number" min="0" step="0.01" required></div>
+            <div class="full"><label for="nDir">Dirección</label><input id="nDir"></div>
+            <div class="full"><label for="nNotas">Notas (opcional)</label><input id="nNotas"></div>
+            <div class="full"><button class="btn" type="submit">Guardar cliente</button></div>
+          </form>
+        </div>
+        <div class="panel">
+          <h2>Clientes</h2>
+          <div class="bar">
+            <div><label for="nq">Buscar (nombre, teléfono, IP, MAC, dirección)</label><input id="nq"></div>
+            <div><label for="nfilt">Estado</label><select id="nfilt"><option value="">Todos</option><option>Al corriente</option><option>Pendiente</option><option>Debe</option><option>Inactivo</option></select></div>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Cliente</th><th>Teléfono</th><th>Plan</th><th class="n">Mensualidad</th><th>IP</th><th class="n">Adeuda</th><th>Estado</th></tr></thead>
+            <tbody id="tbNet"></tbody>
+          </table></div>
+          <div class="empty" id="emptyNet" hidden></div>
+        </div>
+        <div class="panel">
+          <h2>Datos del negocio (para los recibos)</h2>
+          <form id="formBiz" class="grid">
+            <div><label for="bNombre">Nombre del negocio</label><input id="bNombre"></div>
+            <div><label for="bTel">Teléfono</label><input id="bTel"></div>
+            <div class="full"><label for="bDir">Dirección</label><input id="bDir"></div>
+            <div class="full"><label for="bLogo">Logo (imagen PNG o JPG)</label><input id="bLogo" type="file" accept="image/*"><div id="logoBox"></div></div>
+            <div class="full"><button class="btn" type="submit">Guardar datos del negocio</button> <button class="btn sec" type="button" id="btnQuitarLogo">Quitar logo</button></div>
+          </form>
+        </div>
+      </div>
+      <div id="netDetalle" hidden></div>
     </div>
 
     <!-- RESPALDO -->
@@ -461,9 +518,13 @@ var SCHEMA=
 "CREATE TABLE IF NOT EXISTS pagos (id INTEGER PRIMARY KEY AUTOINCREMENT, prestamo_id INTEGER NOT NULL REFERENCES prestamos(id) ON DELETE CASCADE, monto REAL NOT NULL, fecha TEXT NOT NULL, nota TEXT NOT NULL DEFAULT '');"+
 "CREATE TABLE IF NOT EXISTS categorias (id INTEGER PRIMARY KEY AUTOINCREMENT, nombre TEXT NOT NULL UNIQUE);"+
 "CREATE TABLE IF NOT EXISTS gastos (id INTEGER PRIMARY KEY AUTOINCREMENT, fecha TEXT NOT NULL, monto REAL NOT NULL, categoria TEXT NOT NULL, descripcion TEXT NOT NULL DEFAULT '', pago TEXT NOT NULL DEFAULT 'Efectivo');"+
-"CREATE TABLE IF NOT EXISTS presupuestos (id INTEGER PRIMARY KEY AUTOINCREMENT, fecha TEXT NOT NULL, monto REAL NOT NULL, nota TEXT NOT NULL DEFAULT '');";
+"CREATE TABLE IF NOT EXISTS presupuestos (id INTEGER PRIMARY KEY AUTOINCREMENT, fecha TEXT NOT NULL, monto REAL NOT NULL, nota TEXT NOT NULL DEFAULT '');"+
+"CREATE TABLE IF NOT EXISTS clientes_net (id INTEGER PRIMARY KEY AUTOINCREMENT, nombre TEXT NOT NULL, telefono TEXT NOT NULL DEFAULT '', direccion TEXT NOT NULL DEFAULT '', fecha_contrato TEXT NOT NULL, plan TEXT NOT NULL DEFAULT '', mensualidad REAL NOT NULL DEFAULT 0, notas TEXT NOT NULL DEFAULT '', activo INTEGER NOT NULL DEFAULT 1, fecha_baja TEXT NOT NULL DEFAULT '');"+
+"CREATE TABLE IF NOT EXISTS equipos_net (id INTEGER PRIMARY KEY AUTOINCREMENT, cliente_id INTEGER NOT NULL REFERENCES clientes_net(id) ON DELETE CASCADE, tipo TEXT NOT NULL DEFAULT 'Router', marca TEXT NOT NULL DEFAULT '', mac_wan TEXT NOT NULL DEFAULT '', ip TEXT NOT NULL DEFAULT '', notas TEXT NOT NULL DEFAULT '');"+
+"CREATE TABLE IF NOT EXISTS pagos_net (id INTEGER PRIMARY KEY AUTOINCREMENT, cliente_id INTEGER NOT NULL REFERENCES clientes_net(id) ON DELETE CASCADE, periodo TEXT NOT NULL, monto REAL NOT NULL, fecha_pago TEXT NOT NULL, forma TEXT NOT NULL DEFAULT 'Efectivo', nota TEXT NOT NULL DEFAULT '');"+
+"CREATE TABLE IF NOT EXISTS config (clave TEXT PRIMARY KEY, valor TEXT NOT NULL DEFAULT '');";
 var SQL=null, db=null;
-var curLoan=null, editG=null, pendingPer=null;
+var curLoan=null, editG=null, pendingPer=null, netCur=null, editEq=null;
 var $=function(id){return document.getElementById(id)};
 
 /* ---------- utilidades ---------- */
@@ -511,7 +572,7 @@ function abrirBytes(bytes){
   if(nueva)CATS.forEach(function(c){R('INSERT INTO categorias (nombre) VALUES (?)',[c]);});
   return nueva;
 }
-function vacio(){return Q('SELECT (SELECT COUNT(*) FROM prestamos)+(SELECT COUNT(*) FROM pagos)+(SELECT COUNT(*) FROM gastos)+(SELECT COUNT(*) FROM presupuestos) AS n')[0].n===0;}
+function vacio(){return Q('SELECT (SELECT COUNT(*) FROM prestamos)+(SELECT COUNT(*) FROM pagos)+(SELECT COUNT(*) FROM gastos)+(SELECT COUNT(*) FROM presupuestos)+(SELECT COUNT(*) FROM clientes_net)+(SELECT COUNT(*) FROM config) AS n')[0].n===0;}
 
 /* ---------- Google Drive ---------- */
 var G={token:null,exp:0,client:null};
@@ -602,7 +663,7 @@ function abrirLocal(){
   });
 }
 function entrar(){
-  $('login').hidden=true;$('app').hidden=false;curLoan=null;editG=null;
+  $('login').hidden=true;$('app').hidden=false;curLoan=null;editG=null;netCur=null;editEq=null;$('nFecha').value=today();
   $('lDate').value=today();$('lDue').value=addDays(today(),30);
   $('eDate').value=today();$('fdDate').value=today();
   $('gPer').dataset.init='';
@@ -622,12 +683,12 @@ $('btnLogout').addEventListener('click',function(){
 
 /* ---------- navegación ---------- */
 function setView(v){
-  ['vPrestamos','vGastos','vRespaldo'].forEach(function(id){$(id).hidden=id!==v;});
+  ['vPrestamos','vGastos','vNet','vRespaldo'].forEach(function(id){$(id).hidden=id!==v;});
   Array.prototype.forEach.call($('tabs').children,function(b){b.className=b.dataset.v===v?'on':'';});
   if(v==='vRespaldo')drawRespaldo();
 }
 $('tabs').addEventListener('click',function(e){var b=e.target.closest('button');if(b)setView(b.dataset.v);});
-function drawAll(){drawBanner();drawLoans();if(curLoan)drawDetail();drawGastos();drawRespaldo();}
+function drawAll(){drawBanner();drawLoans();if(curLoan)drawDetail();drawGastos();drawNet();if(netCur)drawNetDetalle();drawRespaldo();}
 
 /* ---------- datos de apps anteriores ---------- */
 function legacy(){
@@ -859,6 +920,166 @@ $('btnPrintG').addEventListener('click',function(){
     rows.map(function(x){return '<tr><td>'+fdate(x.fecha)+'</td><td>'+esc(x.categoria)+'</td><td>'+esc(x.descripcion)+'</td><td>'+esc(x.pago)+'</td><td class="n">'+money(x.monto)+'</td></tr>';}).join('')+
     '</tbody></table><div class="tot">Total: '+money(tot)+'</div></div>');
 });
+
+/* ---------- internet: clientes, equipos y mensualidades ---------- */
+function cfg(k){var r=Q('SELECT valor FROM config WHERE clave=?',[k]);return r.length?r[0].valor:'';}
+function setCfg(k,v){X('INSERT OR REPLACE INTO config (clave,valor) VALUES (?,?)',[k,v]);}
+function nextYm(m){var y=+m.slice(0,4),mo=+m.slice(5,7)+1;if(mo>12){mo=1;y++;}return y+'-'+String(mo).padStart(2,'0');}
+function mesesEntre(a,b){var o=[],n=0;for(var m=a;m<=b&&n<720;m=nextYm(m),n++)o.push(m);return o;}
+function mesTxt(m){var t=mesNombre(m);return t.charAt(0).toUpperCase()+t.slice(1);}
+function fmtMac(s){var h=String(s||'').replace(/[^0-9a-fA-F]/g,'').toUpperCase();return h.length===12?h.match(/.{2}/g).join(':'):String(s||'').trim().toUpperCase();}
+function netCalc(c,pagos,equipos){
+  c.pagos=pagos;c.equipos=equipos;
+  var hoyM=today().slice(0,7),ini=c.fecha_contrato.slice(0,7);
+  var fin=c.activo?hoyM:(c.fecha_baja?c.fecha_baja.slice(0,7):hoyM);
+  var por={};pagos.forEach(function(p){por[p.periodo]=(por[p.periodo]||0)+p.monto;});
+  var ult=fin;Object.keys(por).forEach(function(k){if(k>ult)ult=k;});
+  c.meses=[];c.deuda=0;c.debe=0;c.totalPagado=r2(pagos.reduce(function(s,p){return s+p.monto;},0));
+  mesesEntre(ini,ult).forEach(function(m){
+    var pag=r2(por[m]||0),falta=r2(Math.max(c.mensualidad-pag,0)),est=falta===0?'Pagado':(pag>0?'Parcial':'Pendiente');
+    if(m<=fin){c.deuda=r2(c.deuda+falta);if(falta>0&&(m<hoyM||!c.activo))c.debe++;}
+    c.meses.push({m:m,pag:pag,falta:falta,est:est});
+  });
+  var act=c.meses.filter(function(x){return x.m===hoyM;})[0];
+  c.estado=!c.activo?'Inactivo':(c.debe>0?'Debe':((act&&act.falta>0)?'Pendiente':'Al corriente'));
+  return c;
+}
+function netClientes(){
+  var cs=Q('SELECT * FROM clientes_net ORDER BY nombre COLLATE NOCASE'),ps=Q('SELECT * FROM pagos_net ORDER BY periodo, id'),es=Q('SELECT * FROM equipos_net ORDER BY id');
+  return cs.map(function(c){return netCalc(c,ps.filter(function(p){return p.cliente_id===c.id;}),es.filter(function(e){return e.cliente_id===c.id;}));});
+}
+function netCliente(id){return netClientes().filter(function(c){return c.id===id;})[0];}
+function tagNet(e){var m={'Al corriente':'act',Pendiente:'pen',Debe:'ven',Inactivo:'pag'}[e];return '<span class="tag '+m+'">'+e+'</span>';}
+function tagMes(x){var hoyM=today().slice(0,7);var c=x.est==='Pagado'?'act':(x.est==='Parcial'?'pen':(x.m<hoyM?'ven':'pen'));return '<span class="tag '+c+'">'+(x.est==='Pagado'?'✅ Pagado':(x.est==='Parcial'?'🟡 Parcial':(x.m<hoyM?'❌ Debe':'⏳ Pendiente')))+'</span>';}
+function drawNet(){
+  var L=netClientes(),hoyM=today().slice(0,7),act=L.filter(function(c){return c.activo;});
+  var alDia=act.filter(function(c){return c.estado==='Al corriente';}).length,debe=act.filter(function(c){return c.estado==='Debe';}).length;
+  var porCobrar=r2(act.reduce(function(s,c){return s+c.deuda;},0));
+  var cobMes=Q("SELECT COALESCE(SUM(monto),0) AS t FROM pagos_net WHERE substr(fecha_pago,1,7)=?",[hoyM])[0].t;
+  $('stN').innerHTML='<div class="stat"><small>Clientes activos</small><b>'+act.length+'</b></div><div class="stat"><small>Al corriente</small><b class="pos">'+alDia+'</b></div><div class="stat"><small>Con adeudo</small><b class="neg">'+debe+'</b></div><div class="stat"><small>Por cobrar</small><b class="neg">'+money(porCobrar)+'</b></div><div class="stat"><small>Cobrado este mes</small><b class="pos">'+money(cobMes)+'</b></div>';
+  var q=$('nq').value.trim().toLowerCase(),f=$('nfilt').value;
+  var rows=L.filter(function(c){
+    if(f&&c.estado!==f)return false;
+    if(!q)return true;
+    var txt=[c.nombre,c.telefono,c.direccion,c.plan].concat(c.equipos.map(function(e){return e.ip+' '+e.mac_wan+' '+e.marca;})).join(' ').toLowerCase();
+    return txt.indexOf(q)>=0;
+  });
+  $('tbNet').innerHTML=rows.map(function(c){
+    var ips=c.equipos.map(function(e){return e.ip;}).filter(Boolean).join(', ');
+    return '<tr class="row" data-id="'+c.id+'"><td><b>'+esc(c.nombre)+'</b></td><td>'+esc(c.telefono)+'</td><td>'+esc(c.plan)+'</td><td class="n">'+money(c.mensualidad)+'</td><td>'+esc(ips)+'</td><td class="n '+(c.deuda>0&&c.activo?'neg':'')+'"><b>'+(c.activo?money(c.deuda):'—')+'</b>'+(c.debe?'<br><small>'+c.debe+' mes(es)</small>':'')+'</td><td>'+tagNet(c.estado)+'</td></tr>';
+  }).join('');
+  $('emptyNet').hidden=rows.length>0;
+  $('emptyNet').textContent=L.length?'No hay resultados con ese filtro.':'Aún no hay clientes de internet. Registra el primero arriba.';
+  if(document.activeElement!==$('bNombre')){$('bNombre').value=cfg('negocio')||'Devcom';$('bTel').value=cfg('neg_tel');$('bDir').value=cfg('neg_dir');}
+  var lg=cfg('logo');$('logoBox').innerHTML=lg?'<img class="logoPrev" src="'+lg+'" alt="Logo">':'<small>Sin logo: los recibos usan el nombre «'+esc(cfg('negocio')||'Devcom')+'» como logo.</small>';
+}
+$('nq').addEventListener('input',drawNet);$('nfilt').addEventListener('change',drawNet);
+$('tbNet').addEventListener('click',function(e){var tr=e.target.closest('tr.row');if(tr)openNet(+tr.dataset.id);});
+$('formNet').addEventListener('submit',function(e){
+  e.preventDefault();
+  var id=insert('INSERT INTO clientes_net (nombre,telefono,direccion,fecha_contrato,plan,mensualidad,notas) VALUES (?,?,?,?,?,?,?)',[$('nNombre').value.trim(),$('nTel').value.trim(),$('nDir').value.trim(),$('nFecha').value,$('nPlan').value.trim(),r2(parseFloat($('nMens').value)||0),$('nNotas').value.trim()]);
+  e.target.reset();$('nFecha').value=today();drawNet();toast('Cliente guardado. Ahora agrega sus equipos.');openNet(id);
+});
+/* datos del negocio y logo */
+function leerLogo(file){return new Promise(function(res,rej){var fr=new FileReader();fr.onload=function(){var img=new Image();img.onload=function(){var mx=400,k=Math.min(1,mx/img.width),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/png'));};img.onerror=function(){rej(new Error('No se pudo leer la imagen.'));};img.src=fr.result;};fr.onerror=function(){rej(new Error('No se pudo leer el archivo.'));};fr.readAsDataURL(file);});}
+$('formBiz').addEventListener('submit',function(e){
+  e.preventDefault();
+  setCfg('negocio',$('bNombre').value.trim()||'Devcom');setCfg('neg_tel',$('bTel').value.trim());setCfg('neg_dir',$('bDir').value.trim());
+  var f=$('bLogo').files[0];
+  if(f){leerLogo(f).then(function(d){setCfg('logo',d);$('bLogo').value='';drawNet();toast('Datos y logo guardados.');}).catch(function(x){toast(x.message);});}
+  else{drawNet();toast('Datos del negocio guardados.');}
+});
+$('btnQuitarLogo').addEventListener('click',function(){setCfg('logo','');drawNet();toast('Logo quitado.');});
+
+/* detalle del cliente */
+function openNet(id){netCur=id;editEq=null;$('netLista').hidden=true;$('netDetalle').hidden=false;drawNetDetalle();window.scrollTo(0,0);}
+function closeNet(){netCur=null;editEq=null;$('netDetalle').hidden=true;$('netLista').hidden=false;drawNet();}
+function opt(v,sel){return '<option'+(v===sel?' selected':'')+'>'+v+'</option>';}
+function drawNetDetalle(){
+  var c=netCliente(netCur);if(!c){closeNet();return;}
+  var hoyM=today().slice(0,7),prim=c.meses.filter(function(x){return x.falta>0&&x.m<=hoyM;})[0];
+  var sug=prim?prim.m:nextYm(c.meses.length?c.meses[c.meses.length-1].m:hoyM);
+  var sugF=prim?prim.falta:c.mensualidad,eq=editEq?c.equipos.filter(function(x){return x.id===editEq;})[0]:null;
+  var h='<div class="panel"><div class="det-head"><div><button class="btn sec sm" data-a="back" style="margin-bottom:8px">Volver</button><h2>'+esc(c.nombre)+'</h2><div style="color:var(--mute)">'+tagNet(c.estado)+'</div></div>'+
+   '<div class="row-acts"><button class="btn sec" data-a="printHist">Imprimir historial</button><button class="btn sec" data-a="'+(c.activo?'baja':'alta')+'">'+(c.activo?'Dar de baja':'Reactivar')+'</button><button class="btn del" data-a="delCli">Eliminar</button></div></div>'+
+   '<div class="kv">'+kv('Teléfono',esc(c.telefono)||'—')+kv('Dirección',esc(c.direccion)||'—')+kv('Contratado desde',fdate(c.fecha_contrato))+kv('Plan',esc(c.plan)||'—')+kv('Mensualidad',money(c.mensualidad))+kv('Total pagado','<span class="pos">'+money(c.totalPagado)+'</span>')+kv('Adeuda','<span class="'+(c.deuda>0?'neg':'pos')+'">'+money(c.deuda)+'</span>')+(c.fecha_baja&&!c.activo?kv('Dado de baja',fdate(c.fecha_baja)):'')+(c.notas?kv('Notas',esc(c.notas)):'')+'</div>'+
+   '<details class="ed"><summary>Editar datos del cliente</summary><form id="formNetEdit" class="grid"><div class="full"><label>Nombre</label><input id="enNombre" value="'+esc(c.nombre)+'" required></div><div><label>Teléfono</label><input id="enTel" value="'+esc(c.telefono)+'"></div><div><label>Contratado desde</label><input id="enFecha" type="date" value="'+c.fecha_contrato+'" required></div><div><label>Plan</label><input id="enPlan" value="'+esc(c.plan)+'"></div><div><label>Mensualidad</label><input id="enMens" type="number" min="0" step="0.01" value="'+c.mensualidad+'" required></div><div class="full"><label>Dirección</label><input id="enDir" value="'+esc(c.direccion)+'"></div><div class="full"><label>Notas</label><input id="enNotas" value="'+esc(c.notas)+'"></div><div class="full"><button class="btn" type="submit">Guardar cambios</button></div></form></details>'+
+   '<h2>Equipos (antenas y routers)</h2><form id="formEq" class="grid" style="margin-bottom:12px"><div><label>Tipo</label><select id="qTipo">'+['Antena','Router','Otro'].map(function(t){return opt(t,eq?eq.tipo:'Router');}).join('')+'</select></div><div><label>Marca / modelo</label><input id="qMarca" value="'+esc(eq?eq.marca:'')+'" placeholder="Ej. LiteBeam 5AC, TP-Link C6"></div><div><label>MAC WAN</label><input id="qMac" value="'+esc(eq?eq.mac_wan:'')+'" placeholder="AA:BB:CC:DD:EE:FF"></div><div><label>Dirección IP</label><input id="qIp" value="'+esc(eq?eq.ip:'')+'" placeholder="192.168.1.20"></div><div class="full"><label>Notas del equipo</label><input id="qNotas" value="'+esc(eq?eq.notas:'')+'"></div><div class="full"><button class="btn" type="submit">'+(eq?'Guardar equipo':'Agregar equipo')+'</button>'+(eq?' <button class="btn sec" type="button" data-a="cancelEq">Cancelar</button>':'')+'</div></form>'+
+   '<div class="table-wrap"><table><thead><tr><th>Tipo</th><th>Marca / modelo</th><th>MAC WAN</th><th>IP</th><th>Notas</th><th></th></tr></thead><tbody>'+
+   c.equipos.map(function(x){return '<tr><td>'+esc(x.tipo)+'</td><td>'+esc(x.marca)+'</td><td>'+esc(x.mac_wan)+'</td><td>'+esc(x.ip)+'</td><td>'+esc(x.notas)+'</td><td><div class="row-acts"><button class="btn sec sm" data-a="editEq" data-id="'+x.id+'">Editar</button><button class="btn del sm" data-a="delEq" data-id="'+x.id+'">Eliminar</button></div></td></tr>';}).join('')+'</tbody></table></div>'+(c.equipos.length?'':'<div class="empty">Aún no hay equipos registrados.</div>')+
+   '<h2 style="margin-top:20px">Registrar pago de mensualidad</h2><form id="formPagoNet" class="grid" style="margin-bottom:12px"><div><label for="pnMes">Mes que paga</label><input id="pnMes" type="month" value="'+sug+'" required></div><div><label for="pnMonto">Monto</label><input id="pnMonto" type="number" min="0.01" step="0.01" value="'+sugF+'" required></div><div><label for="pnFecha">Fecha del pago</label><input id="pnFecha" type="date" value="'+today()+'" required></div><div><label for="pnForma">Forma de pago</label><select id="pnForma"><option>Efectivo</option><option>Transferencia</option><option>Depósito</option><option>Tarjeta</option></select></div><div class="full"><label for="pnNota">Nota (opcional)</label><input id="pnNota"></div><div class="full"><button class="btn" type="submit">Guardar y generar recibo</button></div></form>'+
+   '<h2>Mensualidades</h2><div class="table-wrap"><table><thead><tr><th>Mes</th><th>Estado</th><th class="n">Pagado</th><th class="n">Falta</th><th></th></tr></thead><tbody>'+
+   c.meses.slice().reverse().map(function(x){return '<tr><td>'+mesTxt(x.m)+'</td><td>'+tagMes(x)+'</td><td class="n">'+money(x.pag)+'</td><td class="n">'+(x.falta?'<b class="neg">'+money(x.falta)+'</b>':'—')+'</td><td><div class="row-acts">'+(x.falta?'<button class="btn sec sm" data-a="cobrar" data-m="'+x.m+'">Cobrar</button>':'')+'</div></td></tr>';}).join('')+'</tbody></table></div>'+
+   '<h2 style="margin-top:20px">Pagos registrados</h2><div class="table-wrap"><table><thead><tr><th>Recibo</th><th>Mes</th><th>Fecha</th><th class="n">Monto</th><th>Forma</th><th>Nota</th><th></th></tr></thead><tbody>'+
+   c.pagos.slice().reverse().map(function(p){return '<tr><td>RN-'+pad(p.id)+'</td><td>'+mesTxt(p.periodo)+'</td><td>'+fdate(p.fecha_pago)+'</td><td class="n pos"><b>'+money(p.monto)+'</b></td><td>'+esc(p.forma)+'</td><td>'+esc(p.nota)+'</td><td><div class="row-acts"><button class="btn sec sm" data-a="printRec" data-id="'+p.id+'">Imprimir</button><button class="btn del sm" data-a="delPago" data-id="'+p.id+'">Eliminar</button></div></td></tr>';}).join('')+'</tbody></table></div>'+(c.pagos.length?'':'<div class="empty">Todavía no hay pagos.</div>')+'</div>';
+  $('netDetalle').innerHTML=h;
+}
+$('netDetalle').addEventListener('click',function(e){
+  var b=e.target.closest('[data-a]');if(!b)return;
+  var a=b.dataset.a,id=+b.dataset.id,c=netCliente(netCur);
+  if(a==='back')closeNet();
+  else if(a==='printHist')printHistorialNet(c.id);
+  else if(a==='printRec')printReciboNet(c.id,id);
+  else if(a==='baja'){if(!confirm('¿Dar de baja a '+c.nombre+'? Dejará de generar mensualidades desde este mes.'))return;X('UPDATE clientes_net SET activo=0,fecha_baja=? WHERE id=?',[today(),c.id]);drawNetDetalle();toast('Cliente dado de baja.');}
+  else if(a==='alta'){X('UPDATE clientes_net SET activo=1,fecha_baja=? WHERE id=?',['',c.id]);drawNetDetalle();toast('Cliente reactivado.');}
+  else if(a==='delCli'){if(!confirm('¿Eliminar a '+c.nombre+' con todos sus equipos y pagos? Esta acción no se puede deshacer.'))return;R('DELETE FROM pagos_net WHERE cliente_id=?',[c.id]);R('DELETE FROM equipos_net WHERE cliente_id=?',[c.id]);X('DELETE FROM clientes_net WHERE id=?',[c.id]);closeNet();toast('Cliente eliminado.');}
+  else if(a==='editEq'){editEq=id;drawNetDetalle();}
+  else if(a==='cancelEq'){editEq=null;drawNetDetalle();}
+  else if(a==='delEq'){if(!confirm('¿Eliminar este equipo?'))return;X('DELETE FROM equipos_net WHERE id=?',[id]);if(editEq===id)editEq=null;drawNetDetalle();drawNet();toast('Equipo eliminado.');}
+  else if(a==='delPago'){if(!confirm('¿Eliminar este pago? El mes volverá a quedar como pendiente.'))return;X('DELETE FROM pagos_net WHERE id=?',[id]);drawNetDetalle();drawNet();toast('Pago eliminado.');}
+  else if(a==='cobrar'){var m=b.dataset.m,x=c.meses.filter(function(y){return y.m===m;})[0];$('pnMes').value=m;$('pnMonto').value=x?x.falta:c.mensualidad;$('pnMes').scrollIntoView({block:'center'});}
+});
+$('netDetalle').addEventListener('change',function(e){
+  if(e.target.id!=='pnMes')return;
+  var c=netCliente(netCur),x=c.meses.filter(function(y){return y.m===e.target.value;})[0];$('pnMonto').value=x?x.falta:c.mensualidad;
+});
+$('netDetalle').addEventListener('submit',function(e){
+  e.preventDefault();var c=netCliente(netCur),f=e.target.id;
+  if(f==='formNetEdit'){
+    X('UPDATE clientes_net SET nombre=?,telefono=?,direccion=?,fecha_contrato=?,plan=?,mensualidad=?,notas=? WHERE id=?',[$('enNombre').value.trim(),$('enTel').value.trim(),$('enDir').value.trim(),$('enFecha').value,$('enPlan').value.trim(),r2(parseFloat($('enMens').value)||0),$('enNotas').value.trim(),c.id]);
+    drawNetDetalle();drawNet();toast('Datos actualizados.');
+  }else if(f==='formEq'){
+    var d=[$('qTipo').value,$('qMarca').value.trim(),fmtMac($('qMac').value),$('qIp').value.trim(),$('qNotas').value.trim()];
+    if(editEq){X('UPDATE equipos_net SET tipo=?,marca=?,mac_wan=?,ip=?,notas=? WHERE id=?',d.concat([editEq]));editEq=null;toast('Equipo actualizado.');}
+    else{X('INSERT INTO equipos_net (cliente_id,tipo,marca,mac_wan,ip,notas) VALUES (?,?,?,?,?,?)',[c.id].concat(d));toast('Equipo agregado.');}
+    drawNetDetalle();drawNet();
+  }else if(f==='formPagoNet'){
+    var mes=$('pnMes').value,monto=r2(parseFloat($('pnMonto').value)),x=c.meses.filter(function(y){return y.m===mes;})[0],falta=x?x.falta:c.mensualidad;
+    if(!mes){toast('Elige el mes que paga.');return;}
+    if(mes<c.fecha_contrato.slice(0,7)){toast('Ese mes es anterior a la fecha de contratación.');return;}
+    if(monto>falta+0.005){toast('Ese mes solo tiene pendiente '+money(falta)+'.');return;}
+    var id=insert('INSERT INTO pagos_net (cliente_id,periodo,monto,fecha_pago,forma,nota) VALUES (?,?,?,?,?,?)',[c.id,mes,monto,$('pnFecha').value,$('pnForma').value,$('pnNota').value.trim()]);
+    drawNetDetalle();drawNet();toast('Pago registrado.');printReciboNet(c.id,id);
+  }
+});
+
+/* recibos e historial con logo */
+function negocio(){return {n:cfg('negocio')||'Devcom',t:cfg('neg_tel'),d:cfg('neg_dir'),logo:cfg('logo')};}
+function docHead(){
+  var b=negocio(),n=b.n.toUpperCase();
+  var l=b.logo?'<img src="'+b.logo+'" alt="">':'<div class="wm"><span>'+esc(n.slice(0,3))+'</span>'+esc(n.slice(3))+'</div>';
+  return '<div class="hd">'+l+'<div style="text-align:right"><b>'+esc(b.n)+'</b>'+(b.t?'<br>Tel. '+esc(b.t):'')+(b.d?'<br>'+esc(b.d):'')+'</div></div>';
+}
+function kvp(k,v){return '<div>'+k+'</div><div><b>'+v+'</b></div>';}
+function printReciboNet(cid,pid){
+  var c=netCliente(cid),p=c.pagos.filter(function(x){return x.id===pid;})[0];if(!p)return;
+  var m=c.meses.filter(function(x){return x.m===p.periodo;})[0];
+  doPrint('<div class="docn">'+docHead()+'<h2>Recibo de pago · Servicio de internet</h2><div class="kvp">'+
+    kvp('Folio','RN-'+pad(p.id))+kvp('Fecha de pago',fdate(p.fecha_pago))+kvp('Cliente',esc(c.nombre))+(c.telefono?kvp('Teléfono',esc(c.telefono)):'')+(c.direccion?kvp('Dirección',esc(c.direccion)):'')+(c.plan?kvp('Plan',esc(c.plan)):'')+kvp('Mes pagado',mesTxt(p.periodo))+kvp('Forma de pago',esc(p.forma))+'</div>'+
+    '<div class="tot">Monto recibido: '+money(p.monto)+'</div>'+
+    (m?'<p>Mensualidad: '+money(c.mensualidad)+' · Pagado de este mes: '+money(m.pag)+' · '+(m.falta?'<b>Resta de este mes: '+money(m.falta)+'</b>':'<b>Mes liquidado</b>')+'</p>':'')+
+    '<p>Saldo pendiente total del cliente: <b>'+money(c.deuda)+'</b></p>'+(p.nota?'<p>Nota: '+esc(p.nota)+'</p>':'')+
+    '<div class="sign">Firma de recibido</div><div class="foot">Gracias por su pago.</div></div>');
+}
+function printHistorialNet(cid){
+  var c=netCliente(cid),pm={};c.pagos.forEach(function(p){(pm[p.periodo]=pm[p.periodo]||[]).push(p);});
+  doPrint('<div class="docn">'+docHead()+'<h2>Historial del cliente</h2><div class="kvp">'+
+    kvp('Cliente',esc(c.nombre))+kvp('Teléfono',esc(c.telefono)||'—')+kvp('Dirección',esc(c.direccion)||'—')+kvp('Contratado desde',fdate(c.fecha_contrato))+kvp('Plan',esc(c.plan)||'—')+kvp('Mensualidad',money(c.mensualidad))+kvp('Estado',c.estado)+kvp('Impreso el',fdate(today()))+'</div>'+
+    (c.equipos.length?'<h3>Equipos</h3><table><thead><tr><th>Tipo</th><th>Marca / modelo</th><th>MAC WAN</th><th>IP</th></tr></thead><tbody>'+c.equipos.map(function(x){return '<tr><td>'+esc(x.tipo)+'</td><td>'+esc(x.marca)+'</td><td>'+esc(x.mac_wan)+'</td><td>'+esc(x.ip)+'</td></tr>';}).join('')+'</tbody></table>':'')+
+    '<h3>Mensualidades</h3><table><thead><tr><th>Mes</th><th>Estado</th><th>Pagado</th><th>Fecha(s) de pago</th><th>Recibo(s)</th></tr></thead><tbody>'+
+    c.meses.map(function(x){var ps=pm[x.m]||[];return '<tr><td>'+mesTxt(x.m)+'</td><td>'+(x.est==='Pagado'?'Pagado':(x.est==='Parcial'?'Parcial':(x.m<today().slice(0,7)?'Debe':'Pendiente')))+'</td><td>'+money(x.pag)+'</td><td>'+ps.map(function(p){return fdate(p.fecha_pago);}).join(', ')+'</td><td>'+ps.map(function(p){return 'RN-'+pad(p.id);}).join(', ')+'</td></tr>';}).join('')+'</tbody></table>'+
+    '<div class="tot">Total pagado: '+money(c.totalPagado)+'</div><div class="tot" style="color:'+(c.deuda>0?'#b3341f':'#000')+'">Saldo pendiente: '+money(c.deuda)+'</div></div>');
+}
 
 /* ---------- respaldo ---------- */
 function drawRespaldo(){

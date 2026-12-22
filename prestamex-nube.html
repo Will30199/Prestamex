@@ -101,6 +101,9 @@ details.ed{margin-bottom:16px}details.ed summary{cursor:pointer;font-weight:600;
 .subtabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
 .subtabs button{border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:99px;cursor:pointer;font-weight:600;color:var(--mute)}
 .subtabs button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.chk{display:inline-flex;gap:6px;align-items:center;margin:0 18px 6px 0;font-size:15px;color:var(--ink)}
+.chk input{width:auto;min-height:0}
+body.ro .edit,body.ro .panel:has(#formLoan),body.ro .panel:has(#formG),body.ro .panel:has(#catList),body.ro #formF,body.ro #formPago,body.ro [data-a=delLoan],body.ro [data-a=delPay],body.ro [data-e],body.ro [data-d],body.ro [data-fd]{display:none!important}
 #btnSync[data-k=ok]{color:#9be3c4}#btnSync[data-k=warn]{color:#ffd37a}#btnSync[data-k=bad]{color:#ffa89b}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:20px;z-index:20}
 #modal .box{max-width:440px}#modal .box p{color:var(--ink);white-space:pre-line}
@@ -194,7 +197,7 @@ details.ed{margin-bottom:16px}details.ed summary{cursor:pointer;font-weight:600;
       </div>
       <div class="panel"><h2>Por categoría</h2><div id="gCats"></div></div>
       <div class="panel">
-        <h2>Agregar presupuesto</h2>
+        <h2 class="edit">Agregar presupuesto</h2>
         <form id="formF" class="grid">
           <div><label for="fdDate">Fecha</label><input id="fdDate" type="date" required></div>
           <div><label for="fdAmount">Monto</label><input id="fdAmount" type="number" min="0.01" step="0.01" required></div>
@@ -311,6 +314,7 @@ details.ed{margin-bottom:16px}details.ed summary{cursor:pointer;font-weight:600;
         </div>
       </div>
       <div id="netDetalle" hidden></div>
+      <div id="netEstado" hidden></div>
     </div>
 
     <!-- RESPALDO -->
@@ -331,6 +335,21 @@ details.ed{margin-bottom:16px}details.ed summary{cursor:pointer;font-weight:600;
             <div class="full"><button class="btn" type="submit">Guardar datos del negocio</button> <button class="btn sec" type="button" id="btnQuitarLogo">Quitar logo</button></div>
           </form>
         </div>
+      <div class="panel">
+        <h2>Perfiles de solo lectura</h2>
+        <p>Administrador: <b>willsol3019@gmail.com</b> (entra con tu clave y tiene acceso total). Estos perfiles solo pueden ver, nunca editar. Funcionan en los dispositivos que ya tienen tus datos (tu tablet o tu PC): quien no tenga los datos en su dispositivo no verá nada. Es una comodidad, no una protección contra alguien con conocimientos técnicos.</p>
+        <form id="formPerf" class="grid">
+          <div><label for="pfNombre">Nombre</label><input id="pfNombre" required></div>
+          <div><label for="pfClave">Clave <span id="pfClaveNota"></span></label><input id="pfClave" autocomplete="off"></div>
+          <div class="full"><label>Pestañas que puede ver</label><label class="chk"><input type="checkbox" id="pfPrest"> Préstamos</label><label class="chk"><input type="checkbox" id="pfGast"> Gastos (todos)</label><label class="chk"><input type="checkbox" id="pfNet"> Internet (solo su estado)</label></div>
+          <div class="full"><label for="pfVinculo">Cliente vinculado: con este nombre verá solo lo suyo en Préstamos e Internet (vacío = verá todos los préstamos)</label><input id="pfVinculo" placeholder="Ej. Tere Velado"></div>
+          <div class="full"><button class="btn" type="submit" id="btnSavePf">Guardar perfil</button> <button class="btn sec" type="button" id="btnCancelPf" hidden>Cancelar edición</button></div>
+        </form>
+        <div class="table-wrap" style="margin-top:14px"><table>
+          <thead><tr><th>Perfil</th><th>Puede ver</th><th>Cliente vinculado</th><th></th></tr></thead>
+          <tbody id="tbPerf"></tbody>
+        </table></div>
+      </div>
       <div class="panel"><h2>Sincronizar con Google Drive</h2><div id="driveBox"></div></div>
       <div class="panel">
         <h2>Importar datos de las apps anteriores</h2>
@@ -572,6 +591,8 @@ else if (typeof exports === 'object'){
 (function(){
 'use strict';
 var HASH='a3e686f3a4543', SESS='prestamex_sesion';
+var ADMIN_EMAIL='willsol3019@gmail.com', SAL_T='7c1e9b4a52d8f063', HASH_T='10237cbe986b75720a44653705149ebe211a2274c94cffa25bb6825ccd11147c';
+var ROL={tipo:'admin'}, RO=false;
 var CATS=['Comida','Transporte','Casa','Servicios','Salud','Ocio','Otros'];
 var CLIENT_ID='';  /* <- pega aquí tu ID de cliente de Google (ver guía), o configúralo desde Respaldo */
 var SCOPE='https://www.googleapis.com/auth/drive.file';
@@ -586,7 +607,8 @@ var SCHEMA=
 "CREATE TABLE IF NOT EXISTS pagos_net (id INTEGER PRIMARY KEY AUTOINCREMENT, cliente_id INTEGER NOT NULL REFERENCES clientes_net(id) ON DELETE CASCADE, periodo TEXT NOT NULL, monto REAL NOT NULL, fecha_pago TEXT NOT NULL, forma TEXT NOT NULL DEFAULT 'Efectivo', nota TEXT NOT NULL DEFAULT '');"+
 "CREATE TABLE IF NOT EXISTS config (clave TEXT PRIMARY KEY, valor TEXT NOT NULL DEFAULT '');"+
 "CREATE TABLE IF NOT EXISTS aps_net (id INTEGER PRIMARY KEY AUTOINCREMENT, nombre TEXT NOT NULL, modelo TEXT NOT NULL DEFAULT '', ip TEXT NOT NULL DEFAULT '', mac TEXT NOT NULL DEFAULT '', frecuencia TEXT NOT NULL DEFAULT '', ssid TEXT NOT NULL DEFAULT '', ubicacion TEXT NOT NULL DEFAULT '', notas TEXT NOT NULL DEFAULT '');"+
-"CREATE TABLE IF NOT EXISTS gastos_net (id INTEGER PRIMARY KEY AUTOINCREMENT, fecha TEXT NOT NULL, monto REAL NOT NULL, categoria TEXT NOT NULL DEFAULT 'Otros', descripcion TEXT NOT NULL DEFAULT '');";
+"CREATE TABLE IF NOT EXISTS gastos_net (id INTEGER PRIMARY KEY AUTOINCREMENT, fecha TEXT NOT NULL, monto REAL NOT NULL, categoria TEXT NOT NULL DEFAULT 'Otros', descripcion TEXT NOT NULL DEFAULT '');"+
+"CREATE TABLE IF NOT EXISTS perfiles (id INTEGER PRIMARY KEY AUTOINCREMENT, nombre TEXT NOT NULL, sal TEXT NOT NULL, clave_hash TEXT NOT NULL, ver_prestamos INTEGER NOT NULL DEFAULT 0, ver_gastos INTEGER NOT NULL DEFAULT 0, ver_internet INTEGER NOT NULL DEFAULT 0, vinculo TEXT NOT NULL DEFAULT '', activo INTEGER NOT NULL DEFAULT 1);";
 var SQL=null, db=null;
 var curLoan=null, editG=null, pendingPer=null, netCur=null, editEq=null;
 var $=function(id){return document.getElementById(id)};
@@ -615,7 +637,7 @@ function idbSet(k,v){return idb().then(function(d){return new Promise(function(r
 /* ---------- base de datos ---------- */
 var S={md5:null,dirty:false,fileId:null,last:''};   /* estado de sincronización, se guarda junto con la base */
 var writing=Promise.resolve(), pushTimer=null, syncing=Promise.resolve();
-function R(sql,p){db.run(sql,p||[]);}
+function R(sql,p){if(RO)throw new Error('Modo solo lectura');db.run(sql,p||[]);}
 function Q(sql,p){var st=db.prepare(sql);st.bind(p||[]);var r=[];while(st.step())r.push(st.getAsObject());st.free();return r;}
 function lastId(){return Q('SELECT last_insert_rowid() AS id')[0].id;}
 function dbBytes(){var b=db.export();db.run('PRAGMA foreign_keys=ON');return b;}
@@ -625,7 +647,7 @@ function guardarLocal(){
   writing=writing.then(function(){return idbSet('state',st);}).catch(function(){setChip('⚠ Este navegador no guarda datos. Descarga copias.','bad');});
   return writing;
 }
-function save(){S.dirty=true;var p=guardarLocal();if(driveListo())programarPush();else refrescarChip();return p;}
+function save(){if(RO)return Promise.resolve();S.dirty=true;var p=guardarLocal();if(driveListo())programarPush();else refrescarChip();return p;}
 function X(sql,p){R(sql,p);return save();}
 function insert(sql,p){R(sql,p);var id=lastId();save();return id;}
 function abrirBytes(bytes){
@@ -636,9 +658,37 @@ function abrirBytes(bytes){
   if(nueva)CATS.forEach(function(c){R('INSERT INTO categorias (nombre) VALUES (?)',[c]);});
   return nueva;
 }
-function migrar(){var c=Q('PRAGMA table_info(clientes_net)').map(function(x){return x.name;});if(c.indexOf('ap_id')<0)db.run('ALTER TABLE clientes_net ADD COLUMN ap_id INTEGER');}
+var sha256=(function(){
+  var K=[],H0=[];
+  (function(){var p=[],c=2;while(K.length<64){var prime=true;for(var i=0;i<p.length;i++)if(c%p[i]===0){prime=false;break;}
+    if(prime){if(H0.length<8)H0.push((Math.pow(c,1/2)%1)*4294967296|0);K.push((Math.pow(c,1/3)%1)*4294967296|0);p.push(c);}c++;}})();
+  function rr(v,a){return (v>>>a)|(v<<(32-a));}
+  return function(str){
+    var h=H0.slice(0),utf=unescape(encodeURIComponent(str)),bytes=[],i;
+    for(i=0;i<utf.length;i++)bytes.push(utf.charCodeAt(i));
+    var bitLen=bytes.length*8;bytes.push(0x80);while(bytes.length%64!==56)bytes.push(0);
+    var hi=Math.floor(bitLen/4294967296),lo=bitLen>>>0;
+    for(i=3;i>=0;i--)bytes.push((hi>>>(i*8))&255);for(i=3;i>=0;i--)bytes.push((lo>>>(i*8))&255);
+    for(var o=0;o<bytes.length;o+=64){
+      var w=[];for(i=0;i<16;i++)w[i]=(bytes[o+i*4]<<24)|(bytes[o+i*4+1]<<16)|(bytes[o+i*4+2]<<8)|bytes[o+i*4+3];
+      for(i=16;i<64;i++){var s0=rr(w[i-15],7)^rr(w[i-15],18)^(w[i-15]>>>3),s1=rr(w[i-2],17)^rr(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)|0;}
+      var a=h[0],b=h[1],c=h[2],d=h[3],e=h[4],f=h[5],g=h[6],hh=h[7];
+      for(i=0;i<64;i++){var S1=rr(e,6)^rr(e,11)^rr(e,25),ch=(e&f)^(~e&g),t1=(hh+S1+ch+K[i]+w[i])|0,S0=rr(a,2)^rr(a,13)^rr(a,22),mj=(a&b)^(a&c)^(b&c),t2=(S0+mj)|0;hh=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0;}
+      h[0]=(h[0]+a)|0;h[1]=(h[1]+b)|0;h[2]=(h[2]+c)|0;h[3]=(h[3]+d)|0;h[4]=(h[4]+e)|0;h[5]=(h[5]+f)|0;h[6]=(h[6]+g)|0;h[7]=(h[7]+hh)|0;
+    }
+    return h.map(function(x){return ('00000000'+(x>>>0).toString(16)).slice(-8);}).join('');
+  };
+})();
+
+function norm(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();}
+function sembrarPerfiles(){
+  if(Q("SELECT valor FROM config WHERE clave='perfiles_sembrados'").length)return;
+  db.run("INSERT OR REPLACE INTO config (clave,valor) VALUES ('perfiles_sembrados','1')");
+  if(!Q('SELECT COUNT(*) AS n FROM perfiles')[0].n)db.run('INSERT INTO perfiles (nombre,sal,clave_hash,ver_prestamos,ver_gastos,ver_internet,vinculo) VALUES (?,?,?,?,?,?,?)',['Tere Velado',SAL_T,HASH_T,1,1,0,'Tere Velado']);
+}
+function migrar(){var c=Q('PRAGMA table_info(clientes_net)').map(function(x){return x.name;});if(c.indexOf('ap_id')<0)db.run('ALTER TABLE clientes_net ADD COLUMN ap_id INTEGER');sembrarPerfiles();}
 function respaldoPrevio(bytes){return idbGet('backup_v3').then(function(b){if(b)return;return idbSet('backup_v3',{bytes:bytes,fecha:new Date().toISOString()}).catch(function(){});});}
-function vacio(){return Q('SELECT (SELECT COUNT(*) FROM prestamos)+(SELECT COUNT(*) FROM pagos)+(SELECT COUNT(*) FROM gastos)+(SELECT COUNT(*) FROM presupuestos)+(SELECT COUNT(*) FROM clientes_net)+(SELECT COUNT(*) FROM config) AS n')[0].n===0;}
+function vacio(){return Q('SELECT (SELECT COUNT(*) FROM prestamos)+(SELECT COUNT(*) FROM pagos)+(SELECT COUNT(*) FROM gastos)+(SELECT COUNT(*) FROM presupuestos)+(SELECT COUNT(*) FROM clientes_net)+(SELECT COUNT(*) FROM config WHERE clave<>\'perfiles_sembrados\') AS n')[0].n===0;}
 
 /* ---------- Google Drive ---------- */
 var G={token:null,exp:0,client:null};
@@ -692,6 +742,7 @@ function tomar(meta){
   return drvGet(meta.id).then(function(bytes){abrirBytes(bytes);return marcarOk(meta);}).then(function(){drawAll();toast('Datos actualizados desde Google Drive.');});
 }
 function doSync(interactive){
+  if(RO)return Promise.resolve();
   if(!clientId()||(!interactive&&!conectadoAntes()))return Promise.resolve();
   var ini=tokenOk()?Promise.resolve():(interactive?pedirToken():Promise.reject(new Error('AUTH')));
   return ini.then(function(){
@@ -733,28 +784,47 @@ function entrar(){
   $('lDate').value=today();$('lDue').value=addDays(today(),30);
   $('eDate').value=today();$('fdDate').value=today();
   $('gPer').dataset.init='';
-  setView('vPrestamos');drawAll();refrescarChip();
+  aplicarRol();setView(primeraVista());drawAll();refrescarChip();
+}
+function setRol(r){ROL=r;RO=r.tipo==='perfil';}
+function rolDePerfil(p){return {tipo:'perfil',id:p.id,nombre:p.nombre,p:!!p.ver_prestamos,g:!!p.ver_gastos,i:!!p.ver_internet,v:p.vinculo||''};}
+function buscarPerfil(pw){return Q('SELECT * FROM perfiles WHERE activo=1').filter(function(p){return sha256(p.sal+pw)===p.clave_hash;})[0]||null;}
+function permiso(v){if(!RO)return true;return v==='vPrestamos'?!!ROL.p:(v==='vGastos'?!!ROL.g:(v==='vNet'?!!ROL.i:false));}
+function primeraVista(){return ['vPrestamos','vGastos','vNet','vRespaldo'].filter(permiso)[0]||'vPrestamos';}
+function aplicarRol(){
+  document.body.classList.toggle('ro',RO);
+  Array.prototype.forEach.call($('tabs').children,function(b){b.hidden=!permiso(b.dataset.v);});
+  $('btnSync').hidden=RO;
+  $('netLista').hidden=RO;$('netDetalle').hidden=true;$('netEstado').hidden=!RO;
 }
 $('loginForm').addEventListener('submit',function(e){
-  e.preventDefault();
-  if(hash($('pw').value)!==HASH){$('loginErr').textContent='Clave incorrecta.';$('pw').select();return;}
-  try{sessionStorage.setItem(SESS,'1');}catch(x){}
-  $('pw').value='';$('loginErr').textContent='';
-  abrirLocal().then(entrar).then(function(){if(driveListo())sync(true);}).catch(function(x){$('loginErr').textContent='No se pudo iniciar: '+x.message;});
+  e.preventDefault();var pw=$('pw').value,admin=hash(pw)===HASH;
+  if(!pw)return;
+  abrirLocal().then(function(){
+    if(admin){setRol({tipo:'admin'});return 'admin';}
+    var p=buscarPerfil(pw);if(!p)return null;setRol(rolDePerfil(p));return 'p'+p.id;
+  }).then(function(r){
+    if(!r){db=null;setRol({tipo:'admin'});$('loginErr').textContent='Clave incorrecta.';$('pw').select();return;}
+    try{sessionStorage.setItem(SESS,r);}catch(x){}
+    $('pw').value='';$('loginErr').textContent='';
+    entrar();if(!RO&&driveListo())sync(true);
+  }).catch(function(x){$('loginErr').textContent='No se pudo iniciar: '+x.message;});
 });
 $('btnLogout').addEventListener('click',function(){
   try{sessionStorage.removeItem(SESS);}catch(x){}
-  db=null;curLoan=null;$('app').hidden=true;$('login').hidden=false;$('pw').focus();
+  db=null;curLoan=null;netCur=null;setRol({tipo:'admin'});
+  try{location.reload();}catch(x){}
 });
 
 /* ---------- navegación ---------- */
 function setView(v){
+  if(!permiso(v))return;
   ['vPrestamos','vGastos','vNet','vRespaldo'].forEach(function(id){$(id).hidden=id!==v;});
   Array.prototype.forEach.call($('tabs').children,function(b){b.className=b.dataset.v===v?'on':'';});
   if(v==='vRespaldo')drawRespaldo();
 }
 $('tabs').addEventListener('click',function(e){var b=e.target.closest('button');if(b)setView(b.dataset.v);});
-function drawAll(){drawBanner();drawLoans();if(curLoan)drawDetail();drawGastos();drawNet();if(netCur)drawNetDetalle();drawAps();drawNG();drawRespaldo();}
+function drawAll(){drawBanner();if(!RO||ROL.p){drawLoans();if(curLoan)drawDetail();}if(!RO||ROL.g)drawGastos();if(RO){if(ROL.i)drawNetRO();}else{drawNet();if(netCur)drawNetDetalle();drawAps();drawNG();drawRespaldo();}}
 
 /* ---------- datos de apps anteriores ---------- */
 function legacy(){
@@ -795,6 +865,7 @@ function importar(d){
 }
 function resumen(r){return 'Importado: '+r.prestamos+' préstamos, '+r.pagos+' pagos, '+r.gastos+' gastos, '+r.presupuestos+' presupuestos. Omitidos (duplicados o incompletos): '+r.omitidos+'.';}
 function drawBanner(){
+  if(RO){$('banner').innerHTML='';return;}
   var L=legacy(),vacio=Q('SELECT (SELECT COUNT(*) FROM prestamos)+(SELECT COUNT(*) FROM gastos)+(SELECT COUNT(*) FROM presupuestos) AS n')[0].n===0;
   $('banner').innerHTML=(L&&vacio)?'<div class="banner"><span>Encontré datos de las apps anteriores en este navegador ('+L.loans.length+' préstamos, '+L.items.length+' gastos). ¿Los importo?</span><button class="btn sm" id="btnLegacy">Importar ahora</button></div>':'';
 }
@@ -825,7 +896,7 @@ function printPay(p,pg,antes){
 
 /* ---------- préstamos ---------- */
 function calc(p){p.total=r2(p.monto*(1+p.interes/100));p.pagado=r2(p.pagado);p.saldo=r2(p.total-p.pagado);p.estado=p.saldo<=0?'Pagado':(p.vence<today()?'Vencido':'Activo');return p;}
-function loans(){return Q('SELECT p.*, COALESCE((SELECT SUM(monto) FROM pagos WHERE prestamo_id=p.id),0) AS pagado FROM prestamos p ORDER BY p.id DESC').map(calc);}
+function loans(){return Q('SELECT p.*, COALESCE((SELECT SUM(monto) FROM pagos WHERE prestamo_id=p.id),0) AS pagado FROM prestamos p ORDER BY p.id DESC').map(calc).filter(function(p){return !(RO&&ROL.v)||norm(p.cliente)===norm(ROL.v);});}
 function loanById(id){return loans().filter(function(p){return p.id===id})[0];}
 function tag(e){var m={Activo:['act','Activo'],Vencido:['ven','Vencido'],Pagado:['pag','Pagado']}[e];return '<span class="tag '+m[0]+'">'+m[1]+'</span>';}
 function drawLoans(){
@@ -857,7 +928,7 @@ function drawDetail(){
   $('detalleP').innerHTML='<div class="panel"><div class="det-head"><div><button class="btn sec sm" data-a="back" style="margin-bottom:8px">Volver</button><h2>'+esc(p.cliente)+'</h2><div style="color:var(--mute)">Folio P-'+pad(p.id)+' &nbsp;'+tag(p.estado)+'</div></div>'+
     '<div class="row-acts"><button class="btn sec" data-a="printLoan">Imprimir recibo de préstamo</button><button class="btn del" data-a="delLoan">Eliminar préstamo</button></div></div>'+
     '<div class="kv">'+kv('Monto prestado',money(p.monto))+kv('Interés',p.interes+'%')+kv('Total a pagar',money(p.total))+kv('Pagado','<span class="pos">'+money(p.pagado)+'</span>')+kv('Saldo',money(Math.max(p.saldo,0)))+kv('Fecha del préstamo',fdate(p.fecha))+kv('Fecha límite',fdate(p.vence))+(p.notas?kv('Notas',esc(p.notas)):'')+'</div>'+
-    '<h2>Registrar pago</h2>'+(p.saldo<=0?'<p class="pos" style="margin-top:8px"><b>Este préstamo está liquidado.</b></p>':
+    '<h2 class="edit">Registrar pago</h2>'+(p.saldo<=0?'<p class="pos" style="margin-top:8px"><b>Este préstamo está liquidado.</b></p>':
     '<form id="formPago" class="grid" style="margin-bottom:18px"><div><label for="pAmount">Monto del pago</label><input id="pAmount" type="number" min="0.01" step="0.01" max="'+p.saldo+'" required></div><div><label for="pDate">Fecha del pago</label><input id="pDate" type="date" value="'+today()+'" required></div><div><label for="pNote">Nota (opcional)</label><input id="pNote"></div><div style="align-self:end"><button class="btn" type="submit" style="width:100%">Guardar y generar recibo</button></div></form>')+
     '<h2>Pagos realizados</h2><div class="table-wrap"><table><thead><tr><th>Recibo</th><th>Fecha</th><th class="n">Monto</th><th>Nota</th><th></th></tr></thead><tbody>'+
     pagos.map(function(x){return '<tr><td>R-'+pad(x.id)+'</td><td>'+fdate(x.fecha)+'</td><td class="n pos"><b>'+money(x.monto)+'</b></td><td>'+esc(x.nota)+'</td><td><div class="row-acts"><button class="btn sec sm" data-a="printPay" data-id="'+x.id+'">Imprimir</button><button class="btn del sm" data-a="delPay" data-id="'+x.id+'">Eliminar</button></div></td></tr>';}).join('')+
@@ -1139,11 +1210,11 @@ function printReciboNet(cid,pid){
     '<p>Saldo pendiente total del cliente: <b>'+money(c.deuda)+'</b></p>'+(p.nota?'<p>Nota: '+esc(p.nota)+'</p>':'')+
     '<div class="foot">Gracias por su pago.</div></div>');
 }
-function printHistorialNet(cid){
+function printHistorialNet(cid,pub){
   var c=netCliente(cid),pm={};c.pagos.forEach(function(p){(pm[p.periodo]=pm[p.periodo]||[]).push(p);});
   doPrint('<div class="docn">'+docHead()+'<h2>Historial del cliente</h2><div class="kvp">'+
-    kvp('Cliente',esc(c.nombre))+kvp('Teléfono',esc(c.telefono)||'—')+kvp('Dirección',esc(c.direccion)||'—')+kvp('Contratado desde',fdate(c.fecha_contrato))+kvp('Plan',esc(c.plan)||'—')+kvp('Antena AP',esc(c.ap?c.ap.nombre:'—'))+kvp('Mensualidad',money(c.mensualidad))+kvp('Estado',c.estado)+kvp('Impreso el',fdate(today()))+'</div>'+
-    (c.equipos.length?'<h3>Equipos</h3><table><thead><tr><th>Tipo</th><th>Marca / modelo</th><th>MAC WAN</th><th>IP</th></tr></thead><tbody>'+c.equipos.map(function(x){return '<tr><td>'+esc(x.tipo)+'</td><td>'+esc(x.marca)+'</td><td>'+esc(x.mac_wan)+'</td><td>'+esc(x.ip)+'</td></tr>';}).join('')+'</tbody></table>':'')+
+    kvp('Cliente',esc(c.nombre))+kvp('Teléfono',esc(c.telefono)||'—')+kvp('Dirección',esc(c.direccion)||'—')+kvp('Contratado desde',fdate(c.fecha_contrato))+kvp('Plan',esc(c.plan)||'—')+(pub?'':kvp('Antena AP',esc(c.ap?c.ap.nombre:'—')))+kvp('Mensualidad',money(c.mensualidad))+kvp('Estado',c.estado)+kvp('Impreso el',fdate(today()))+'</div>'+
+    (!pub&&c.equipos.length?'<h3>Equipos</h3><table><thead><tr><th>Tipo</th><th>Marca / modelo</th><th>MAC WAN</th><th>IP</th></tr></thead><tbody>'+c.equipos.map(function(x){return '<tr><td>'+esc(x.tipo)+'</td><td>'+esc(x.marca)+'</td><td>'+esc(x.mac_wan)+'</td><td>'+esc(x.ip)+'</td></tr>';}).join('')+'</tbody></table>':'')+
     '<h3>Mensualidades</h3><table><thead><tr><th>Mes</th><th>Estado</th><th>Pagado</th><th>Fecha(s) de pago</th><th>Recibo(s)</th></tr></thead><tbody>'+
     c.meses.map(function(x){var ps=pm[x.m]||[];return '<tr><td>'+mesTxt(x.m)+'</td><td>'+(x.est==='Pagado'?'Pagado':(x.est==='Parcial'?'Parcial':(x.m<today().slice(0,7)?'Debe':'Pendiente')))+'</td><td>'+money(x.pag)+'</td><td>'+ps.map(function(p){return fdate(p.fecha_pago);}).join(', ')+'</td><td>'+ps.map(function(p){return 'RN-'+pad(p.id);}).join(', ')+'</td></tr>';}).join('')+'</tbody></table>'+
     '<div class="tot">Total pagado: '+money(c.totalPagado)+'</div><div class="tot" style="color:'+(c.deuda>0?'#b3341f':'#000')+'">Saldo pendiente: '+money(c.deuda)+'</div></div>');
@@ -1251,10 +1322,58 @@ function enviarEstado(c){
 }
 $('btnBk').addEventListener('click',function(){idbGet('backup_v3').then(function(b){if(!b){toast('No hay copia previa.');return;}download('Prestamex_antes_de_actualizar.db',new Blob([b.bytes],{type:'application/octet-stream'}));});});
 
+/* ---------- perfiles de solo lectura (administración) ---------- */
+var editPf=null;
+function nuevaSal(){return (Math.random().toString(16).slice(2)+Date.now().toString(16)+'00000000').slice(0,16);}
+function drawPerfiles(){
+  var L=Q('SELECT * FROM perfiles ORDER BY nombre COLLATE NOCASE');
+  $('tbPerf').innerHTML=L.map(function(p){
+    var v=[p.ver_prestamos?'Préstamos':'',p.ver_gastos?'Gastos':'',p.ver_internet?'Internet':''].filter(Boolean).join(', ')||'—';
+    return '<tr><td><b>'+esc(p.nombre)+'</b></td><td>'+v+'</td><td>'+(esc(p.vinculo)||'—')+'</td><td><div class="row-acts"><button class="btn sec sm" data-a="editPf" data-id="'+p.id+'">Editar</button><button class="btn del sm" data-a="delPf" data-id="'+p.id+'">Eliminar</button></div></td></tr>';
+  }).join('');
+}
+function resetPf(){editPf=null;$('formPerf').reset();$('pfClaveNota').textContent='';$('btnSavePf').textContent='Guardar perfil';$('btnCancelPf').hidden=true;}
+$('btnCancelPf').addEventListener('click',resetPf);
+$('formPerf').addEventListener('submit',function(e){
+  e.preventDefault();
+  var nombre=$('pfNombre').value.trim(),clave=$('pfClave').value,p=$('pfPrest').checked?1:0,g=$('pfGast').checked?1:0,i=$('pfNet').checked?1:0,v=$('pfVinculo').value.trim();
+  if(!p&&!g&&!i){toast('Marca al menos una pestaña.');return;}
+  if(i&&!v){toast('Para Internet escribe el nombre del cliente vinculado.');return;}
+  if(!editPf&&!clave){toast('Escribe una clave para el perfil.');return;}
+  if(clave){var otro=buscarPerfil(clave);if(hash(clave)===HASH||(otro&&otro.id!==editPf)){toast('Esa clave ya está en uso. Elige otra.');return;}}
+  if(editPf&&!clave){X('UPDATE perfiles SET nombre=?,ver_prestamos=?,ver_gastos=?,ver_internet=?,vinculo=? WHERE id=?',[nombre,p,g,i,v,editPf]);}
+  else{var sal=nuevaSal(),h=sha256(sal+clave);
+    if(editPf)X('UPDATE perfiles SET nombre=?,sal=?,clave_hash=?,ver_prestamos=?,ver_gastos=?,ver_internet=?,vinculo=? WHERE id=?',[nombre,sal,h,p,g,i,v,editPf]);
+    else X('INSERT INTO perfiles (nombre,sal,clave_hash,ver_prestamos,ver_gastos,ver_internet,vinculo) VALUES (?,?,?,?,?,?,?)',[nombre,sal,h,p,g,i,v]);}
+  resetPf();drawPerfiles();toast('Perfil guardado.');
+});
+$('tbPerf').addEventListener('click',function(e){
+  var b=e.target.closest('[data-a]');if(!b)return;var id=+b.dataset.id,p=Q('SELECT * FROM perfiles WHERE id=?',[id])[0];
+  if(b.dataset.a==='editPf'){editPf=id;$('pfNombre').value=p.nombre;$('pfClave').value='';$('pfClaveNota').textContent='(déjala vacía para no cambiarla)';$('pfPrest').checked=!!p.ver_prestamos;$('pfGast').checked=!!p.ver_gastos;$('pfNet').checked=!!p.ver_internet;$('pfVinculo').value=p.vinculo;$('btnSavePf').textContent='Guardar cambios';$('btnCancelPf').hidden=false;window.scrollTo(0,0);}
+  else if(b.dataset.a==='delPf'){if(!confirm('¿Eliminar el perfil de '+p.nombre+'?'))return;X('DELETE FROM perfiles WHERE id=?',[id]);if(editPf===id)resetPf();drawPerfiles();toast('Perfil eliminado.');}
+});
+
+/* ---------- "Mi internet": vista de solo lectura para un cliente ---------- */
+function miCliente(){return ROL.v?netClientes().filter(function(x){return norm(x.nombre)===norm(ROL.v);})[0]:null;}
+function drawNetRO(){
+  var c=miCliente(),box=$('netEstado');
+  if(!c){box.innerHTML='<div class="panel"><h2>Mi internet</h2><p>No hay un servicio de internet vinculado a tu perfil.</p></div>';return;}
+  box.innerHTML='<div class="panel"><div class="det-head"><div><h2>'+esc(c.nombre)+'</h2><div style="color:var(--mute)">'+tagNet(c.estado)+'</div></div><div class="row-acts"><button class="btn sec" data-a="histRO">Imprimir mi historial</button></div></div>'+
+    '<div class="kv">'+kv('Plan',esc(c.plan)||'—')+kv('Mensualidad',money(c.mensualidad))+kv('Contratado desde',fdate(c.fecha_contrato))+kv('Total pagado','<span class="pos">'+money(c.totalPagado)+'</span>')+kv('Adeuda','<span class="'+(c.deuda>0?'neg':'pos')+'">'+money(c.deuda)+'</span>')+'</div>'+
+    '<h2>Mensualidades</h2><div class="table-wrap"><table><thead><tr><th>Mes</th><th>Estado</th><th class="n">Pagado</th><th class="n">Falta</th></tr></thead><tbody>'+
+    c.meses.slice().reverse().map(function(x){return '<tr><td>'+mesTxt(x.m)+'</td><td>'+tagMes(x)+'</td><td class="n">'+money(x.pag)+'</td><td class="n">'+(x.falta?'<b class="neg">'+money(x.falta)+'</b>':'—')+'</td></tr>';}).join('')+'</tbody></table></div>'+
+    '<h2 style="margin-top:20px">Pagos registrados</h2><div class="table-wrap"><table><thead><tr><th>Recibo</th><th>Mes</th><th>Fecha</th><th class="n">Monto</th><th></th></tr></thead><tbody>'+
+    c.pagos.slice().reverse().map(function(p){return '<tr><td>RN-'+pad(p.id)+'</td><td>'+mesTxt(p.periodo)+'</td><td>'+fdate(p.fecha_pago)+'</td><td class="n pos"><b>'+money(p.monto)+'</b></td><td><div class="row-acts"><button class="btn sec sm" data-a="recRO" data-id="'+p.id+'">Imprimir</button></div></td></tr>';}).join('')+'</tbody></table></div>'+(c.pagos.length?'':'<div class="empty">Todavía no hay pagos.</div>')+'</div>';
+}
+$('netEstado').addEventListener('click',function(e){
+  var b=e.target.closest('[data-a]');if(!b||!RO)return;var c=miCliente();if(!c)return;
+  if(b.dataset.a==='histRO')printHistorialNet(c.id,true);else if(b.dataset.a==='recRO')printReciboNet(c.id,+b.dataset.id);
+});
+
 /* ---------- respaldo ---------- */
 function drawRespaldo(){
   if(!db)return;
-  idbGet('backup_v3').then(function(b){$('bkPanel').hidden=!b;});
+  drawPerfiles();idbGet('backup_v3').then(function(b){$('bkPanel').hidden=!b;});
   $('dbInfo').textContent='Tu base de datos Prestamex.db vive en este dispositivo y, si conectas Google Drive, también en tu Drive. Descarga una copia de vez en cuando.';
   var L=legacy();
   $('legacyBox').innerHTML=L?'<div class="banner"><span>Hay datos de las apps anteriores en este navegador ('+L.loans.length+' préstamos, '+L.items.length+' gastos).</span><button class="btn sm" id="btnLegacy2">Importarlos</button></div>':'';
@@ -1290,8 +1409,12 @@ $('btnRestore').addEventListener('click',function(){
 
 /* ---------- inicio ---------- */
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){navigator.serviceWorker.register('sw.js').catch(function(){});}
-var ok=false;try{ok=sessionStorage.getItem(SESS)==='1';}catch(x){}
-if(ok){abrirLocal().then(entrar).catch(function(){});}
+var ok='';try{ok=sessionStorage.getItem(SESS)||'';}catch(x){}
+if(ok){abrirLocal().then(function(){
+  if(ok==='admin'||ok==='1')setRol({tipo:'admin'});
+  else{var p=Q('SELECT * FROM perfiles WHERE id=? AND activo=1',[+ok.slice(1)])[0];if(!p)throw new Error('sesión');setRol(rolDePerfil(p));}
+  entrar();
+}).catch(function(){try{sessionStorage.removeItem(SESS);}catch(x){}db=null;setRol({tipo:'admin'});});}
 })();
 </script>
 </body>
